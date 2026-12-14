@@ -1,0 +1,86 @@
+@model debra_project.ViewModels.CategoryAdminViewModel
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<section class="page-header">
+    <h1>Categories</h1>
+    <button class="btn btn-primary" type="button" data-new-record>New category</button>
+</section>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success admin-alert" role="status">@statusMessage</div>
+}
+
+<section class="table-responsive">
+    <table class="table table-bordered bg-white align-middle">
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th><span class="visually-hidden">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody data-record-list>
+            @foreach (var category in Model.Categories)
+            {
+                <tr data-id="@category.CategoryId">
+                    <td data-field="CategoryName">@category.CategoryName</td>
+                    <td data-field="Description">@category.Description</td>
+                    <td data-field="IsActive" data-value="@(category.IsActive == true ? "true" : "false")">
+                        @(category.IsActive == true ? "Active" : "Inactive")
+                    </td>
+                    <td class="text-nowrap">
+                        <button class="btn btn-sm btn-outline-secondary" type="button" data-edit-record>Edit</button>
+                        @if (category.IsActive == true)
+                        {
+                            <form asp-action="DeactivateCategory" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@category.CategoryId" />
+                                <button class="btn btn-sm btn-link text-danger" type="submit">Deactivate</button>
+                            </form>
+                        }
+                        <form asp-action="DeleteCategory" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this category? Its product links will also be removed.');">
+                            <input type="hidden" name="id" value="@category.CategoryId" />
+                            <button class="btn btn-sm btn-link text-danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+<section class="editor-card border bg-white p-3 mt-3 @((bool?)ViewData["ShowEditor"] == true ? "is-visible" : "")" data-editor>
+    <div class="d-flex justify-content-between mb-3">
+        <h2 data-editor-title>Category details</h2>
+        <button class="btn-close" type="button" aria-label="Close editor" data-close-editor></button>
+    </div>
+    <form asp-action="SaveCategory" method="post" data-record-form>
+        <input asp-for="Form.CategoryId" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Form.CategoryName">Category name</label>
+                <input asp-for="Form.CategoryName" class="form-control" maxlength="255" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Form.IsActive">Status</label>
+                <select asp-for="Form.IsActive" class="form-select">
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label asp-for="Form.Description">Description</label>
+                <textarea asp-for="Form.Description" class="form-control" rows="3" required></textarea>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button class="btn btn-outline-secondary" type="button" data-cancel-editor>Cancel</button>
+            <button class="btn btn-primary" type="submit">Save category</button>
+        </div>
+    </form>
+</section>

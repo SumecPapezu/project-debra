@@ -1,0 +1,121 @@
+@model debra_project.ViewModels.ProductAdminViewModel
+@{
+    ViewData["Title"] = "Products";
+}
+
+<section class="page-header">
+    <h1>Products</h1>
+    <button class="btn btn-primary" type="button" data-new-record>New product</button>
+</section>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success admin-alert" role="status">@statusMessage</div>
+}
+
+<section class="table-responsive">
+    <table class="table table-bordered bg-white align-middle">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Description</th>
+                <th>Price</th>
+                <th>Rating</th>
+                <th>Categories</th>
+                <th>Status</th>
+                <th><span class="visually-hidden">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody data-record-list>
+            @foreach (var product in Model.Products)
+            {
+                <tr data-id="@product.ProductId">
+                    <td data-field="ProductName">@product.ProductName</td>
+                    <td data-field="Description">@product.Description</td>
+                    <td data-field="Price" data-value="@product.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)">$@product.Price.ToString("0.00")</td>
+                    <td data-field="Rating" data-value="@product.Rating">@product.Rating / 5</td>
+                    <td data-field="CategoryIds" data-value="@string.Join(",", product.ProductCategories.Select(link => link.CategoryId))">
+                        @(product.ProductCategories.Count == 0 ? "Unassigned" : string.Join(", ", product.ProductCategories.Select(link => link.Category.CategoryName)))
+                    </td>
+                    <td data-field="IsActive" data-value="@(product.IsActive == true ? "true" : "false")">
+                        @(product.IsActive == true ? "Active" : "Inactive")
+                    </td>
+                    <td class="text-nowrap">
+                        <button class="btn btn-sm btn-outline-secondary" type="button" data-edit-record>Edit</button>
+                        @if (product.IsActive == true)
+                        {
+                            <form asp-action="DeactivateProduct" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@product.ProductId" />
+                                <button class="btn btn-sm btn-link text-danger" type="submit">Deactivate</button>
+                            </form>
+                        }
+                    </td>
+                    <td class="d-none" data-field="ImageUrl">@product.ImageUrl</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+<section class="editor-card border bg-white p-3 mt-3 @((bool?)ViewData["ShowEditor"] == true ? "is-visible" : "")" data-editor>
+    <div class="d-flex justify-content-between mb-3">
+        <h2 data-editor-title>Product details</h2>
+        <button class="btn-close" type="button" aria-label="Close editor" data-close-editor></button>
+    </div>
+    <form asp-action="SaveProduct" method="post" data-record-form>
+        <input asp-for="Form.ProductId" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Form.ProductName">Product name</label>
+                <input asp-for="Form.ProductName" class="form-control" maxlength="255" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Form.Price">Price</label>
+                <input asp-for="Form.Price" class="form-control" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Form.Rating">Rating (out of 5)</label>
+                <input asp-for="Form.Rating" class="form-control" type="number" min="0" max="5" step="1" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Form.IsActive">Status</label>
+                <select asp-for="Form.IsActive" class="form-select">
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label asp-for="Form.Description">Description</label>
+                <textarea asp-for="Form.Description" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="col-12">
+                <label asp-for="Form.ImageUrl">Image URL (optional)</label>
+                <input asp-for="Form.ImageUrl" class="form-control" type="url" maxlength="2048" />
+            </div>
+            <fieldset class="col-12">
+                <legend>Categories</legend>
+                @if (Model.Categories.Count == 0)
+                {
+                    <p class="text-muted mb-0">Create a category before assigning one to a product.</p>
+                }
+                else
+                {
+                    <div class="category-options">
+                        @foreach (var category in Model.Categories)
+                        {
+                            <label class="category-option">
+                                <input class="form-check-input" type="checkbox" name="Form.SelectedCategoryIds" value="@category.CategoryId" checked="@Model.Form.SelectedCategoryIds.Contains(category.CategoryId)" />
+                                <span>@category.CategoryName</span>
+                            </label>
+                        }
+                    </div>
+                }
+            </fieldset>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button class="btn btn-outline-secondary" type="button" data-cancel-editor>Cancel</button>
+            <button class="btn btn-primary" type="submit">Save product</button>
+        </div>
+    </form>
+</section>

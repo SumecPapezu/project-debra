@@ -1,13 +1,20 @@
-﻿namespace debra_project.Models
+namespace debra_project.Models
 {
     public class Order
     {
-        public int order_id { get; set; }
-        public User user { get; set; }
-        public DateTime order_date { get; set; }
-        public string address { get; set; }
-        public string status { get; set; }
-        public string payment_method { get; set; }
-        public string shipping_method { get; set; }
+        public int OrderId { get; set; }
+        public int AddressId { get; set; }
+        public int? UserId { get; set; }
+        public decimal TotalPrice { get; set; }
+        public decimal Discount { get; set; }
+        public string ContactEmail { get; set; } = string.Empty;
+        public DateTime OrderedAt { get; set; }
+        public DateTime? CreatedAt { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public DateTime? DeliveredAt { get; set; }
+
+        public Address Address { get; set; } = null!;
+        public User? User { get; set; }
+        public ICollection<OrderProduct> OrderProducts { get; set; } = new List<OrderProduct>();
     }
 }

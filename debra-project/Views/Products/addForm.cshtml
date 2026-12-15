@@ -1,0 +1,66 @@
+@model debra_project.ViewModels.ProductAdminViewModel
+@{
+    ViewData["Title"] = Model.Form.ProductId == 0 ? "New product" : "Edit product";
+}
+
+<section class="editor-card border bg-white p-3 mt-3">
+    <div class="d-flex justify-content-between mb-3">
+        <h2>@(Model.Form.ProductId == 0 ? "New product" : "Edit product")</h2>
+    </div>
+    <form asp-action="SaveProduct" method="post">
+        <input asp-for="Form.ProductId" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Form.ProductName">Product name</label>
+                <input asp-for="Form.ProductName" class="form-control" maxlength="255" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Form.Price">Price</label>
+                <input asp-for="Form.Price" class="form-control" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Form.Rating">Rating (out of 5)</label>
+                <input asp-for="Form.Rating" class="form-control" type="number" min="0" max="5" step="1" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Form.IsActive">Status</label>
+                <select asp-for="Form.IsActive" class="form-select">
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label asp-for="Form.Description">Description</label>
+                <textarea asp-for="Form.Description" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="col-12">
+                <label asp-for="Form.ImageUrl">Image URL (optional)</label>
+                <input asp-for="Form.ImageUrl" class="form-control" type="url" maxlength="2048" />
+            </div>
+            <fieldset class="col-12">
+                <legend>Categories</legend>
+                @if (Model.Categories.Count == 0)
+                {
+                    <p class="text-muted mb-0">Create a category before assigning one to a product.</p>
+                }
+                else
+                {
+                    <div class="category-options">
+                        @foreach (var category in Model.Categories)
+                        {
+                            <label class="category-option">
+                                <input class="form-check-input" type="checkbox" name="Form.SelectedCategoryIds" value="@category.CategoryId" checked="@Model.Form.SelectedCategoryIds.Contains(category.CategoryId)" />
+                                <span>@category.CategoryName</span>
+                            </label>
+                        }
+                    </div>
+                }
+            </fieldset>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+            <button class="btn btn-primary" type="submit">Save product</button>
+        </div>
+    </form>
+</section>

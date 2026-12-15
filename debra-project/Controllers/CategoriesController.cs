@@ -11,17 +11,16 @@ public class CategoriesController(AppDbContext db) : Controller
 {
     public IActionResult Index(int? editId)
     {
-        CategoryFormModel? form = null;
+        CategoryFormModel? formCategory = null;
         if (editId.HasValue)
         {
-            Category? category = db.Categories.AsNoTracking()
-                .SingleOrDefault(item => item.CategoryId == editId.Value);
+            Category? category = db.Categories.SingleOrDefault(item => item.CategoryId == editId.Value);
             if (category is null)
             {
                 return NotFound();
             }
 
-            form = new CategoryFormModel
+            formCategory = new CategoryFormModel
             {
                 CategoryId = category.CategoryId,
                 CategoryName = category.CategoryName,
@@ -30,18 +29,19 @@ public class CategoriesController(AppDbContext db) : Controller
             };
         }
 
-        return View(CategoryViewModel(form));
+        return View(CategoryViewModel(formCategory));
     }
+
     [HttpPost]
     public IActionResult DeleteCategory(int id)
     {
-        var category = db.Categories.Find(id);
+        Category? category = db.Categories.Find(id);
         if (category is null)
         {
             return NotFound();
         }
 
-        var productCategories = db.ProductCategories
+        List<ProductCategory> productCategories = db.ProductCategories
             .Where(link => link.CategoryId == id)
             .ToList();
         db.ProductCategories.RemoveRange(productCategories);
@@ -49,18 +49,19 @@ public class CategoriesController(AppDbContext db) : Controller
         db.SaveChanges();
         return RedirectToAction(nameof(Index));
     }
+
     [HttpPost]
-    public IActionResult SaveCategory([Bind(Prefix = "Form")] CategoryFormModel form)
+    public IActionResult SaveCategory([Bind(Prefix = "Form")] CategoryFormModel formCategory)
     {
         if (!ModelState.IsValid)
         {
             ViewData["ShowEditor"] = true;
-            return View("Index", CategoryViewModel(form));
+            return View("Index", CategoryViewModel(formCategory));
         }
 
-        var now = DateTime.UtcNow;
-        var isNew = form.CategoryId == 0;
-        var category = isNew ? new Category { CreatedAt = now } : db.Categories.Find(form.CategoryId);
+        DateTime now = DateTime.UtcNow;
+        bool isNew = formCategory.CategoryId == 0;
+        Category category = isNew ? new Category { CreatedAt = now } : db.Categories.Find(formCategory.CategoryId);
         if (category is null)
         {
             return NotFound();
@@ -70,9 +71,9 @@ public class CategoriesController(AppDbContext db) : Controller
         {
             db.Categories.Add(category);
         }
-        category.CategoryName = form.CategoryName;
-        category.Description = form.Description;
-        category.IsActive = form.IsActive;
+        category.CategoryName = formCategory.CategoryName;
+        category.Description = formCategory.Description;
+        category.IsActive = formCategory.IsActive;
 
         db.SaveChanges();
         TempData["StatusMessage"] = "Category saved.";
@@ -82,7 +83,7 @@ public class CategoriesController(AppDbContext db) : Controller
     [HttpPost]
     public IActionResult DeactivateCategory(int id)
     {
-        var category = db.Categories.Find(id);
+        Category? category = db.Categories.Find(id);
         if (category is null)
         {
             return NotFound();
@@ -90,18 +91,17 @@ public class CategoriesController(AppDbContext db) : Controller
 
         category.IsActive = false;
         db.SaveChanges();
-        TempData["StatusMessage"] = "Category deactivated.";
         return RedirectToAction(nameof(Index));
     }
 
-    private CategoryAdminViewModel CategoryViewModel(CategoryFormModel? form = null)
+    private CategoryAdminViewModel CategoryViewModel(CategoryFormModel? formCategory = null)
     {
         return new CategoryAdminViewModel
         {
             Categories = db.Categories.AsNoTracking()
                 .OrderBy(category => category.CategoryName)
                 .ToList(),
-            Form = form ?? new()
+            Form = formCategory ?? new()
         };
     }
 }

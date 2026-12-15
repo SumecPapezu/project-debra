@@ -39,6 +39,11 @@ public class ProductsController(AppDbContext db) : Controller
         return View(ProductViewModel(form));
     }
 
+    public IActionResult AddForm()
+    {
+        return PartialView("addForm", ProductViewModel());
+    }
+
     [HttpPost]
     public IActionResult SaveProduct([Bind(Prefix = "Form")] ProductFormModel form)
     {
@@ -48,7 +53,6 @@ public class ProductsController(AppDbContext db) : Controller
             && price <= 99999999.99m)
         {
             form.Price = price;
-            ModelState.Remove("Form.Price");
         }
         else
         {
@@ -69,7 +73,9 @@ public class ProductsController(AppDbContext db) : Controller
         }
 
         DateTime now = DateTime.UtcNow;
+
         bool isNew = form.ProductId == 0;
+
         Product? product = isNew
             ? new Product { CreatedAt = now }
             : db.Products.Include(item => item.ProductCategories)
@@ -83,6 +89,7 @@ public class ProductsController(AppDbContext db) : Controller
         {
             db.Products.Add(product);
         }
+
         product.ProductName = form.ProductName;
         product.Description = form.Description;
         product.Price = form.Price;
@@ -113,12 +120,12 @@ public class ProductsController(AppDbContext db) : Controller
     {
         return new ProductAdminViewModel
         {
-            Products = db.Products.AsNoTracking()
+            Products = db.Products
                 .Include(product => product.ProductCategories)
                 .ThenInclude(link => link.Category)
                 .OrderBy(product => product.ProductName)
                 .ToList(),
-            Categories = db.Categories.AsNoTracking()
+            Categories = db.Categories
                 .OrderBy(category => category.CategoryName)
                 .ToList(),
             Form = form ?? new()
@@ -127,7 +134,7 @@ public class ProductsController(AppDbContext db) : Controller
 
     private void UpdateProductCategories(Product product, int[] categoryIds)
     {
-        var currentIds = product.ProductCategories.Select(link => link.CategoryId).ToHashSet();
+        HashSet<int> currentIds = product.ProductCategories.Select(link => link.CategoryId).ToHashSet();
         foreach (ProductCategory link in product.ProductCategories.Where(link => !categoryIds.Contains(link.CategoryId)).ToArray())
         {
             db.ProductCategories.Remove(link);

@@ -1,12 +1,12 @@
 using debra_project.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using System.Text;
 
 namespace debra_project.Data
 {
     public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
     {
+        // DbSets expose the database tables to the rest of the application.
         public DbSet<Role> Roles => Set<Role>();
         public DbSet<User> Users => Set<User>();
         public DbSet<Employee> Employees => Set<Employee>();
@@ -25,6 +25,7 @@ namespace debra_project.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            // Map each entity to its existing database table.
             modelBuilder.Entity<Role>().ToTable("roles");
             modelBuilder.Entity<User>().ToTable("users");
             modelBuilder.Entity<Employee>().ToTable("employees");
@@ -41,6 +42,7 @@ namespace debra_project.Data
             modelBuilder.Entity<Order>().ToTable("orders");
             modelBuilder.Entity<OrderProduct>().ToTable("orders_products");
 
+            // Configure foreign-key relationships
             modelBuilder.Entity<Employee>()
                 .HasOne(employee => employee.Role)
                 .WithMany(role => role.Employees)
@@ -58,6 +60,7 @@ namespace debra_project.Data
                 .HasForeignKey(address => address.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // A product variant belongs to a product colour and size.
             modelBuilder.Entity<ProductVariant>()
                 .HasOne(variant => variant.Product)
                 .WithMany(product => product.Variants)
@@ -74,6 +77,7 @@ namespace debra_project.Data
                 .HasForeignKey(variant => variant.SizeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Join products to their tags.
             modelBuilder.Entity<ProductTag>()
                 .HasOne(productTag => productTag.Product)
                 .WithMany(product => product.ProductTags)
@@ -85,6 +89,7 @@ namespace debra_project.Data
                 .HasForeignKey(productTag => productTag.TagId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Join products to categories
             modelBuilder.Entity<ProductCategory>()
                 .HasKey(productCategory => productCategory.ProductCategoryId);
             modelBuilder.Entity<ProductCategory>()
@@ -101,6 +106,7 @@ namespace debra_project.Data
                 .HasForeignKey(productCategory => productCategory.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Connect ratings to the product and user
             modelBuilder.Entity<Rating>()
                 .HasOne(rating => rating.Product)
                 .WithMany(product => product.Ratings)
@@ -111,10 +117,13 @@ namespace debra_project.Data
                 .WithMany(user => user.Ratings)
                 .HasForeignKey(rating => rating.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+            
+            // The database column uses "rating" instead of "rating_value".
             modelBuilder.Entity<Rating>()
                 .Property(rating => rating.RatingValue)
                 .HasColumnName("rating");
 
+            // An order belongs to a user and an address
             modelBuilder.Entity<Order>()
                 .HasOne(order => order.Address)
                 .WithMany(address => address.Orders)
@@ -126,6 +135,7 @@ namespace debra_project.Data
                 .HasForeignKey(order => order.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Each order line refers to an order and a product variant.
             modelBuilder.Entity<OrderProduct>()
                 .HasOne(orderProduct => orderProduct.Order)
                 .WithMany(order => order.OrderProducts)
@@ -137,13 +147,7 @@ namespace debra_project.Data
                 .HasForeignKey(orderProduct => orderProduct.ProductVariantId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<Product>().Property(product => product.Price).HasPrecision(10, 2);
-            modelBuilder.Entity<Order>().Property(order => order.TotalPrice).HasPrecision(10, 2);
-            modelBuilder.Entity<Order>().Property(order => order.Discount).HasPrecision(5, 2);
-            modelBuilder.Entity<OrderProduct>().Property(item => item.Price).HasPrecision(10, 2);
-            modelBuilder.Entity<OrderProduct>().Property(item => item.Discount).HasPrecision(5, 2);
-            modelBuilder.Entity<Product>().Property(product => product.ImageUrl).HasMaxLength(2048);
-
+            // Use snake_case database column names for all properties.
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
                 foreach (var property in entityType.GetProperties())
@@ -155,9 +159,10 @@ namespace debra_project.Data
             modelBuilder.Entity<Rating>().Property(rating => rating.RatingValue).HasColumnName("rating");
         }
 
+        // Convert a property name to snake_case
         private static string ToSnakeCase(string value)
         {
-            StringBuilder result = new System.Text.StringBuilder(value.Length + 4);
+            StringBuilder result = new StringBuilder(value.Length + 4);
             for (int index = 0; index < value.Length; index++)
             {
                 char character = value[index];

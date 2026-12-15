@@ -5,13 +5,8 @@
 
 <section class="page-header">
     <h1>Categories</h1>
-    <button class="btn btn-primary" type="button" data-new-record>New category</button>
+    <a class="btn btn-primary" asp-action="Index">New category</a>
 </section>
-
-@if (TempData["StatusMessage"] is string statusMessage)
-{
-    <div class="alert alert-success admin-alert" role="status">@statusMessage</div>
-}
 
 <section class="table-responsive">
     <table class="table table-bordered bg-white align-middle">
@@ -23,7 +18,7 @@
                 <th><span class="visually-hidden">Actions</span></th>
             </tr>
         </thead>
-        <tbody data-record-list>
+        <tbody>
             @foreach (var category in Model.Categories)
             {
                 <tr data-id="@category.CategoryId">
@@ -33,7 +28,7 @@
                         @(category.IsActive == true ? "Active" : "Inactive")
                     </td>
                     <td class="text-nowrap">
-                        <button class="btn btn-sm btn-outline-secondary" type="button" data-edit-record>Edit</button>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-editId="@category.CategoryId">Edit</a>
                         @if (category.IsActive == true)
                         {
                             <form asp-action="DeactivateCategory" method="post" class="d-inline">
@@ -41,8 +36,7 @@
                                 <button class="btn btn-sm btn-link text-danger" type="submit">Deactivate</button>
                             </form>
                         }
-                        <form asp-action="DeleteCategory" method="post" class="d-inline"
-                              onsubmit="return confirm('Delete this category? Its product links will also be removed.');">
+                        <form asp-action="DeleteCategory" method="post" class="d-inline">
                             <input type="hidden" name="id" value="@category.CategoryId" />
                             <button class="btn btn-sm btn-link text-danger" type="submit">Delete</button>
                         </form>
@@ -53,12 +47,11 @@
     </table>
 </section>
 
-<section class="editor-card border bg-white p-3 mt-3 @((bool?)ViewData["ShowEditor"] == true ? "is-visible" : "")" data-editor>
+<section class="editor-card border bg-white p-3 mt-3">
     <div class="d-flex justify-content-between mb-3">
-        <h2 data-editor-title>Category details</h2>
-        <button class="btn-close" type="button" aria-label="Close editor" data-close-editor></button>
+        <h2>@(Model.Form.CategoryId == 0 ? "New category" : "Edit category")</h2>
     </div>
-    <form asp-action="SaveCategory" method="post" data-record-form>
+    <form asp-action="SaveCategory" method="post">
         <input asp-for="Form.CategoryId" type="hidden" />
         <div asp-validation-summary="All" class="text-danger mb-3"></div>
         <div class="row g-3">
@@ -79,7 +72,7 @@
             </div>
         </div>
         <div class="d-flex justify-content-end gap-2 mt-3">
-            <button class="btn btn-outline-secondary" type="button" data-cancel-editor>Cancel</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
             <button class="btn btn-primary" type="submit">Save category</button>
         </div>
     </form>

@@ -9,9 +9,28 @@ namespace debra_project.Controllers;
 [AutoValidateAntiforgeryToken]
 public class CategoriesController(AppDbContext db) : Controller
 {
-    public IActionResult Index()
+    public IActionResult Index(int? editId)
     {
-        return View(CategoryViewModel());
+        CategoryFormModel? form = null;
+        if (editId.HasValue)
+        {
+            Category? category = db.Categories.AsNoTracking()
+                .SingleOrDefault(item => item.CategoryId == editId.Value);
+            if (category is null)
+            {
+                return NotFound();
+            }
+
+            form = new CategoryFormModel
+            {
+                CategoryId = category.CategoryId,
+                CategoryName = category.CategoryName,
+                Description = category.Description,
+                IsActive = category.IsActive == true
+            };
+        }
+
+        return View(CategoryViewModel(form));
     }
     [HttpPost]
     public IActionResult DeleteCategory(int id)

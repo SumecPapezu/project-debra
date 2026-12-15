@@ -10,9 +10,33 @@ namespace debra_project.Controllers;
 [AutoValidateAntiforgeryToken]
 public class ProductsController(AppDbContext db) : Controller
 {
-    public IActionResult Index()
+    public IActionResult Index(int? editId)
     {
-        return View(ProductViewModel());
+        ProductFormModel? form = null;
+        if (editId.HasValue)
+        {
+            Product? product = db.Products.AsNoTracking()
+                .Include(item => item.ProductCategories)
+                .SingleOrDefault(item => item.ProductId == editId.Value);
+            if (product is null)
+            {
+                return NotFound();
+            }
+
+            form = new ProductFormModel
+            {
+                ProductId = product.ProductId,
+                ProductName = product.ProductName,
+                Description = product.Description,
+                Price = product.Price,
+                Rating = product.Rating,
+                ImageUrl = product.ImageUrl,
+                IsActive = product.IsActive == true,
+                SelectedCategoryIds = product.ProductCategories.Select(link => link.CategoryId).ToList()
+            };
+        }
+
+        return View(ProductViewModel(form));
     }
 
     [HttpPost]

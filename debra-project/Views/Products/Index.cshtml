@@ -5,7 +5,7 @@
 
 <section class="page-header">
     <h1>Products</h1>
-    <button class="btn btn-primary" type="button" data-new-record>New product</button>
+    <a class="btn btn-primary" asp-action="Index">New product</a>
 </section>
 
 @if (TempData["StatusMessage"] is string statusMessage)
@@ -26,7 +26,7 @@
                 <th><span class="visually-hidden">Actions</span></th>
             </tr>
         </thead>
-        <tbody data-record-list>
+        <tbody>
             @foreach (var product in Model.Products)
             {
                 <tr data-id="@product.ProductId">
@@ -41,7 +41,7 @@
                         @(product.IsActive == true ? "Active" : "Inactive")
                     </td>
                     <td class="text-nowrap">
-                        <button class="btn btn-sm btn-outline-secondary" type="button" data-edit-record>Edit</button>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-editId="@product.ProductId">Edit</a>
                         @if (product.IsActive == true)
                         {
                             <form asp-action="DeactivateProduct" method="post" class="d-inline">
@@ -57,12 +57,11 @@
     </table>
 </section>
 
-<section class="editor-card border bg-white p-3 mt-3 @((bool?)ViewData["ShowEditor"] == true ? "is-visible" : "")" data-editor>
+<section class="editor-card border bg-white p-3 mt-3">
     <div class="d-flex justify-content-between mb-3">
-        <h2 data-editor-title>Product details</h2>
-        <button class="btn-close" type="button" aria-label="Close editor" data-close-editor></button>
+        <h2>@(Model.Form.ProductId == 0 ? "New product" : "Edit product")</h2>
     </div>
-    <form asp-action="SaveProduct" method="post" data-record-form>
+    <form asp-action="SaveProduct" method="post">
         <input asp-for="Form.ProductId" type="hidden" />
         <div asp-validation-summary="All" class="text-danger mb-3"></div>
         <div class="row g-3">
@@ -114,7 +113,7 @@
             </fieldset>
         </div>
         <div class="d-flex justify-content-end gap-2 mt-3">
-            <button class="btn btn-outline-secondary" type="button" data-cancel-editor>Cancel</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
             <button class="btn btn-primary" type="submit">Save product</button>
         </div>
     </form>

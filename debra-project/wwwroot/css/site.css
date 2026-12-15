@@ -44,11 +44,7 @@ body {
 }
 
 .editor-card {
-  display: none;
-}
-
-.editor-card.is-visible {
-  display: block;
+  scroll-margin-top: 1rem;
 }
 
 .category-options {

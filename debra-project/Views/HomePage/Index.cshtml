@@ -1,0 +1,55 @@
+@model debra_project.ViewModels.HomePageViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="home-hero">
+    <div>
+        <p class="eyebrow">The new season is here</p>
+        <h1>Everyday style,<br />a little more lovely.</h1>
+        <p>Discover thoughtful finds for your wardrobe and home.</p>
+        <a class="btn btn-primary" asp-controller="Shop" asp-action="Index">Shop the collection</a>
+    </div>
+    <div class="hero-art" aria-hidden="true"><span>DEBRA</span></div>
+</section>
+
+<section class="benefit-row" aria-label="Shopping benefits">
+    <div><span class="benefit-icon">↗</span><p><strong>Standard shipping</strong><br />Flat rate @StoreFormatting.Currency(debra_project.ViewModels.ShopControllerDefaults.ShippingCost)</p></div>
+    <div><span class="benefit-icon">♡</span><p><strong>Here to help</strong><br />Friendly customer support</p></div>
+    <div><span class="benefit-icon">✓</span><p><strong>Easy checkout</strong><br />Guest checkout available</p></div>
+</section>
+
+<section class="home-products">
+    <div class="page-header">
+        <div><p class="eyebrow">A few favourites</p><h2>Featured products</h2></div>
+        <a asp-controller="Shop" asp-action="Index">Shop all products →</a>
+    </div>
+    @if (Model.Products.Count == 0)
+    {
+        <div class="editor-card border bg-white p-4">
+            <p class="mb-0">Our collection is being updated. Please check back soon.</p>
+        </div>
+    }
+    else
+    {
+        <div class="product-grid">
+            @foreach (var product in Model.Products)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    }
+</section>
+
+@if (Model.Categories.Count > 0)
+{
+    <section class="category-feature">
+        <div><p class="eyebrow">Explore your style</p><h2>Shop by category</h2></div>
+        <div class="category-pills">
+            @foreach (var category in Model.Categories)
+            {
+                <a class="category-pill" asp-controller="Shop" asp-action="Index" asp-route-categoryId="@category.CategoryId">@category.CategoryName</a>
+            }
+        </div>
+    </section>
+}

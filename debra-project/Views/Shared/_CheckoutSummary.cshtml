@@ -1,0 +1,27 @@
+@model debra_project.ViewModels.CartViewModel
+<aside class="checkout-summary">
+    <ul class="checkout-item-list">
+        @foreach (var item in Model.Items)
+        {
+            <li>
+                <span class="checkout-item-image">
+                    @if (!string.IsNullOrWhiteSpace(item.Product.ImageUrl))
+                    {
+                        <img src="@item.Product.ImageUrl" alt="" />
+                    }
+                    else
+                    {
+                        <span class="product-image-placeholder" aria-hidden="true">D</span>
+                    }
+                    <small>@item.Quantity</small>
+                </span>
+                <span>@item.Product.Name</span>
+                <strong>@StoreFormatting.Currency(item.LineTotal)</strong>
+            </li>
+        }
+    </ul>
+    <div class="summary-row"><span>Subtotal</span><span>@StoreFormatting.Currency(Model.Subtotal)</span></div>
+    <div class="summary-row"><span>Shipping</span><span>@StoreFormatting.Currency(Model.ShippingCost)</span></div>
+    <hr />
+    <div class="summary-row summary-total"><span>Total</span><strong>@StoreFormatting.Currency(Model.Total)</strong></div>
+</aside>

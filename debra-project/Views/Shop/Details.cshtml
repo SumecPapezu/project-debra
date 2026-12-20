@@ -1,0 +1,59 @@
+@model debra_project.ViewModels.ProductDetailsViewModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+    int rating = Math.Clamp(Model.Product.Rating, 0, 5);
+}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a asp-controller="HomePage" asp-action="Index">Home</a>
+    <span aria-hidden="true">›</span>
+    <a asp-action="Index">Shop</a>
+    <span aria-hidden="true">›</span>
+    <span>@Model.Product.Name</span>
+</nav>
+
+<section class="product-detail">
+    <div class="product-detail-image">
+        @if (!string.IsNullOrWhiteSpace(Model.Product.ImageUrl))
+        {
+            <img src="@Model.Product.ImageUrl" alt="@Model.Product.Name" />
+        }
+        else
+        {
+            <span class="product-image-placeholder" aria-hidden="true">D</span>
+        }
+    </div>
+    <div class="product-detail-copy">
+        <p class="eyebrow">DEBRA collection</p>
+        <h1>@Model.Product.Name</h1>
+        <p class="product-rating">
+            @for (int star = 0; star < 5; star++)
+            {
+                <span class="@(star < rating ? "star-filled" : null)">★</span>
+            }
+            <span class="text-muted">(@rating / 5)</span>
+        </p>
+        <p class="product-detail-price">@StoreFormatting.Currency(Model.Product.Price)</p>
+        <p class="text-muted">@(Model.StockQuantity > 0 ? $"{Model.StockQuantity} in stock" : "Currently out of stock")</p>
+        <p class="product-description">@Model.Product.Description</p>
+        @if (Model.Product.ProductCategories.Any(link => link.Category.IsActive == true))
+        {
+            <div class="product-categories">
+                @foreach (var link in Model.Product.ProductCategories.Where(link => link.Category.IsActive == true))
+                {
+                    <a class="category-pill" asp-action="Index" asp-route-categoryId="@link.CategoryId">@link.Category.CategoryName</a>
+                }
+            </div>
+        }
+        @if (TempData["CartError"] is string errorMessage)
+        {
+            <div class="alert alert-warning" role="alert">@errorMessage</div>
+        }
+        <form asp-action="AddToCart" method="post" class="add-to-cart-form">
+            <input type="hidden" name="id" value="@Model.Product.ProductId" />
+            <label for="quantity">Quantity</label>
+            <input id="quantity" class="form-control" type="number" name="quantity" min="1" max="@Model.StockQuantity" value="1" required disabled="@(Model.StockQuantity == 0)" />
+            <button class="btn btn-primary" type="submit" disabled="@(Model.StockQuantity == 0)">Add to cart</button>
+        </form>
+    </div>
+</section>

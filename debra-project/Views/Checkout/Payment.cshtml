@@ -1,0 +1,35 @@
+@model debra_project.ViewModels.CheckoutPageViewModel
+@{
+    ViewData["Title"] = "Payment";
+}
+
+<div class="checkout-layout">
+    <section class="checkout-main">
+        <a class="brand-wordmark checkout-logo" asp-controller="HomePage" asp-action="Index">DEBRA</a>
+        <nav class="checkout-steps" aria-label="Checkout progress">
+            <a asp-controller="Cart" asp-action="Index">Cart</a><span>›</span><a asp-action="Customer">Information</a><span>›</span><a asp-action="Shipping">Shipping</a><span>›</span><strong>Payment</strong>
+        </nav>
+        <div class="checkout-info-card">
+            <div><span>Contact</span><strong>@Model.Draft.Customer.Email</strong><a asp-action="Customer">Change</a></div>
+            <div><span>Ship to</span><strong>@Model.Draft.Customer.Street, @Model.Draft.Customer.City, @Model.Draft.Customer.Country</strong><a asp-action="Customer">Change</a></div>
+            <div><span>Method</span><strong>@Model.Draft.ShippingMethod · @StoreFormatting.Currency(Model.Cart.ShippingCost)</strong><a asp-action="Shipping">Change</a></div>
+        </div>
+        <form asp-action="PlaceOrder" method="post">
+            <h1>Payment</h1>
+            <p class="text-muted">All transactions are secure and encrypted.</p>
+            <div class="payment-choice">Cash on delivery (COD)</div>
+            <h2 class="mt-4">Billing address</h2>
+            <p class="text-muted">Your billing address will be the same as your shipping address.</p>
+            <label class="shipping-choice">
+                <input class="form-check-input" type="radio" checked disabled />
+                <span>Same as shipping address</span>
+            </label>
+            <div class="checkout-actions">
+                <a asp-action="Shipping">‹ Return to shipping</a>
+                <button class="btn btn-primary" type="submit">Complete order</button>
+            </div>
+        </form>
+        <footer class="checkout-footer">All rights reserved Debra Demo</footer>
+    </section>
+    <partial name="_CheckoutSummary" model="Model.Cart" />
+</div>

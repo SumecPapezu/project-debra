@@ -1,17 +1,24 @@
 using debra_project.Data;
 using debra_project.Models;
 using debra_project.ViewModels;
+using debra_project.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace debra_project.Controllers;
 
 [AutoValidateAntiforgeryToken]
+[TypeFilter(typeof(AdminAuthorizationFilter))]
 public class CategoriesController(AppDbContext db) : Controller
 {
-    public IActionResult Index(int? editId)
+    public IActionResult Index()
     {
-        CategoryFormModel? formCategory = null;
+        return View(CategoryViewModel());
+    }
+
+    public IActionResult AddForm(int? editId)
+    {
+            CategoryFormModel? formCategory = null;
         if (editId.HasValue)
         {
             Category? category = db.Categories.SingleOrDefault(item => item.CategoryId == editId.Value);

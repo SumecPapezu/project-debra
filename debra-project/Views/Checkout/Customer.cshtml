@@ -1,0 +1,68 @@
+@model debra_project.ViewModels.CheckoutPageViewModel
+@{
+    ViewData["Title"] = "Customer information";
+}
+
+<div class="checkout-layout">
+    <section class="checkout-main">
+        <a class="brand-wordmark checkout-logo" asp-controller="HomePage" asp-action="Index">DEBRA</a>
+        <nav class="checkout-steps" aria-label="Checkout progress">
+            <a asp-controller="Cart" asp-action="Index">Cart</a><span>›</span><strong>Information</strong><span>›</span><span>Shipping</span><span>›</span><span>Payment</span>
+        </nav>
+        <form asp-action="Customer" method="post">
+            <h1>Contact information</h1>
+            <div class="mb-3">
+                <label asp-for="Draft.Customer.Email" class="form-label">Email or mobile phone number</label>
+                <input asp-for="Draft.Customer.Email" class="form-control" type="email" autocomplete="email" />
+                <span asp-validation-for="Draft.Customer.Email" class="text-danger"></span>
+            </div>
+            <h2>Shipping address</h2>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label asp-for="Draft.Customer.FirstName" class="form-label">First name (optional)</label>
+                    <input asp-for="Draft.Customer.FirstName" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="Draft.Customer.FirstName" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Draft.Customer.LastName" class="form-label">Last name</label>
+                    <input asp-for="Draft.Customer.LastName" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="Draft.Customer.LastName" class="text-danger"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Draft.Customer.Street" class="form-label">Address</label>
+                    <input asp-for="Draft.Customer.Street" class="form-control" autocomplete="street-address" />
+                    <span asp-validation-for="Draft.Customer.Street" class="text-danger"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Draft.Customer.Apartment" class="form-label">Apartment, suite, etc. (optional)</label>
+                    <input asp-for="Draft.Customer.Apartment" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Draft.Customer.City" class="form-label">City</label>
+                    <input asp-for="Draft.Customer.City" class="form-control" autocomplete="address-level2" />
+                    <span asp-validation-for="Draft.Customer.City" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Draft.Customer.Country" class="form-label">Country / Region</label>
+                    <input asp-for="Draft.Customer.Country" class="form-control" autocomplete="country-name" />
+                    <span asp-validation-for="Draft.Customer.Country" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Draft.Customer.Zip" class="form-label">Postal code</label>
+                    <input asp-for="Draft.Customer.Zip" class="form-control" autocomplete="postal-code" />
+                    <span asp-validation-for="Draft.Customer.Zip" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="checkout-actions">
+                <a asp-controller="Cart" asp-action="Index">‹ Return to cart</a>
+                <button class="btn btn-primary" type="submit">Continue to shipping</button>
+            </div>
+        </form>
+        <footer class="checkout-footer">All rights reserved Debra Demo</footer>
+    </section>
+    <partial name="_CheckoutSummary" model="Model.Cart" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

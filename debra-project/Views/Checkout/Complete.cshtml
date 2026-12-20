@@ -1,0 +1,60 @@
+@model debra_project.ViewModels.OrderConfirmationViewModel
+@{
+    ViewData["Title"] = "Order confirmed";
+}
+
+<div class="checkout-layout">
+    <section class="checkout-main">
+        <a class="brand-wordmark checkout-logo" asp-controller="HomePage" asp-action="Index">DEBRA</a>
+        <div class="order-thank-you">
+            <span class="confirmation-check" aria-hidden="true">✓</span>
+            <div><p>Order #@Model.Order.OrderId</p><h1>Thank you!</h1></div>
+        </div>
+        <section class="checkout-info-card confirmation-card">
+            <h2>Your order is confirmed</h2>
+            <p>You’ll receive a confirmation email at @Model.Order.ContactEmail shortly.</p>
+        </section>
+        <section class="checkout-info-card confirmation-card">
+            <h2>Customer information</h2>
+            <div class="confirmation-grid">
+                <div><h3>Contact information</h3><p>@Model.Order.ContactEmail</p></div>
+                <div><h3>Payment method</h3><p>Cash on delivery</p></div>
+                <div>
+                    <h3>Shipping address</h3>
+                    <p>@Model.Order.Address.RecipientName<br />@Model.Order.Address.Street<br />@Model.Order.Address.City, @Model.Order.Address.Zip<br />@Model.Order.Address.Country</p>
+                </div>
+                <div><h3>Shipping method</h3><p>Standard</p></div>
+            </div>
+        </section>
+        <div class="checkout-actions">
+            <a class="btn btn-primary" asp-controller="Shop" asp-action="Index">Continue shopping</a>
+        </div>
+        <footer class="checkout-footer">All rights reserved Debra Demo</footer>
+    </section>
+    <aside class="checkout-summary">
+        <ul class="checkout-item-list">
+            @foreach (var line in Model.Order.OrderProducts)
+            {
+                <li>
+                    <span class="checkout-item-image">
+                        @if (!string.IsNullOrWhiteSpace(line.ProductVariant?.Product.ImageUrl))
+                        {
+                            <img src="@line.ProductVariant.Product.ImageUrl" alt="" />
+                        }
+                        else
+                        {
+                            <span class="product-image-placeholder" aria-hidden="true">D</span>
+                        }
+                        <small>@line.Quantity</small>
+                    </span>
+                    <span>@line.ProductVariant?.Product.Name</span>
+                    <strong>@StoreFormatting.Currency(line.Price * line.Quantity)</strong>
+                </li>
+            }
+        </ul>
+        <div class="summary-row"><span>Subtotal</span><span>@StoreFormatting.Currency(Model.Subtotal)</span></div>
+        <div class="summary-row"><span>Shipping</span><span>@StoreFormatting.Currency(Model.ShippingCost)</span></div>
+        <hr />
+        <div class="summary-row summary-total"><span>Total</span><strong>@StoreFormatting.Currency(Model.Order.TotalPrice)</strong></div>
+    </aside>
+</div>

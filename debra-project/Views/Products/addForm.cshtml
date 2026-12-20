@@ -6,6 +6,10 @@
 <section class="editor-card border bg-white p-3 mt-3">
     <div class="d-flex justify-content-between mb-3">
         <h2>@(Model.Form.ProductId == 0 ? "New product" : "Edit product")</h2>
+        @if (Model.Form.ProductId > 0)
+        {
+            <a class="btn btn-outline-secondary" asp-action="ManageVariants" asp-route-id="@Model.Form.ProductId">Manage inventory</a>
+        }
     </div>
     <form asp-action="SaveProduct" method="post">
         <input asp-for="Form.ProductId" type="hidden" />

@@ -1,0 +1,99 @@
+@model debra_project.ViewModels.CartViewModel
+@{
+    ViewData["Title"] = "Your cart";
+}
+
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Almost yours</p>
+        <h1>Your shopping cart</h1>
+    </div>
+    <a class="btn btn-outline-secondary" asp-controller="Shop" asp-action="Index">Continue shopping</a>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-warning" role="alert">@Model.ErrorMessage</div>
+}
+@if (Model.Items.Count == 0)
+{
+    <section class="editor-card border bg-white p-5 text-center">
+        <h2>Your cart is empty</h2>
+        <p class="text-muted">Find something you love in the DEBRA collection.</p>
+        <a class="btn btn-primary" asp-controller="Shop" asp-action="Index">Browse products</a>
+    </section>
+}
+else
+{
+    <div class="cart-layout">
+        <section class="table-responsive">
+            <form asp-action="Update" method="post">
+                <table class="table table-bordered bg-white align-middle cart-table">
+                    <thead>
+                        <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @for (int index = 0; index < Model.Items.Count; index++)
+                        {
+                            var item = Model.Items[index];
+                            <tr>
+                                <td>
+                                    <div class="cart-product">
+                                        <a class="cart-product-image" asp-controller="Shop" asp-action="Details" asp-route-id="@item.Product.ProductId">
+                                            @if (!string.IsNullOrWhiteSpace(item.Product.ImageUrl))
+                                            {
+                                                <img src="@item.Product.ImageUrl" alt="" />
+                                            }
+                                            else
+                                            {
+                                                <span class="product-image-placeholder" aria-hidden="true">D</span>
+                                            }
+                                        </a>
+                                        <div>
+                                            <a asp-controller="Shop" asp-action="Details" asp-route-id="@item.Product.ProductId">@item.Product.Name</a>
+                                            @if (!item.IsAvailable)
+                                            {
+                                                <p class="text-danger mb-0">Unavailable</p>
+                                            }
+                                            else if (item.Quantity > item.StockQuantity)
+                                            {
+                                                <p class="text-danger mb-0">Only @item.StockQuantity available</p>
+                                            }
+                                        </div>
+                                    </div>
+                                    <input type="hidden" name="Items[@index].ProductId" value="@item.Product.ProductId" />
+                                </td>
+                                <td>@StoreFormatting.Currency(item.Product.Price)</td>
+                                <td><input class="form-control cart-quantity" type="number" name="Items[@index].Quantity" value="@item.Quantity" min="1" max="@item.StockQuantity" aria-label="Quantity for @item.Product.Name" /></td>
+                                <td>@StoreFormatting.Currency(item.LineTotal)</td>
+                                <td>
+                                    <button class="btn btn-link text-danger p-0" type="submit" formaction="@Url.Action("Remove", new { id = item.Product.ProductId })" formmethod="post" formnovalidate>Remove</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="cart-actions">
+                    <button class="btn btn-outline-secondary" type="submit">Update cart</button>
+                    <button class="btn btn-link text-danger" type="submit" formaction="@Url.Action("Clear")" formmethod="post" formnovalidate>Clear cart</button>
+                </div>
+            </form>
+        </section>
+
+        <aside class="cart-summary editor-card border bg-white p-4">
+            <h2>Cart totals</h2>
+            <div class="summary-row"><span>Subtotal</span><strong>@StoreFormatting.Currency(Model.Subtotal)</strong></div>
+            <div class="summary-row"><span>Shipping</span><span>@StoreFormatting.Currency(Model.ShippingCost)</span></div>
+            <hr />
+            <div class="summary-row summary-total"><span>Total</span><strong>@StoreFormatting.Currency(Model.Total)</strong></div>
+            @if (Model.CanCheckout)
+            {
+                <a class="btn btn-primary w-100 mt-3" asp-controller="Checkout" asp-action="Customer">Proceed to checkout</a>
+            }
+            else
+            {
+                <p class="text-danger mt-3 mb-0">Update or remove unavailable items before checkout.</p>
+            }
+        </aside>
+    </div>
+}

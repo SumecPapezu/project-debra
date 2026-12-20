@@ -1,0 +1,61 @@
+@model debra_project.ViewModels.ShopIndexViewModel
+@{
+    ViewData["Title"] = "Shop";
+}
+
+<section class="shop-banner">
+    <p class="eyebrow">The DEBRA collection</p>
+    <h1>Find something lovely</h1>
+    <p>Thoughtful pieces for your everyday style.</p>
+</section>
+
+<div class="shop-layout">
+    <aside class="shop-sidebar">
+        <h2>Search</h2>
+        <form asp-action="Index" method="get" class="shop-search">
+            <input class="form-control" type="search" name="search" value="@Model.Search" placeholder="Search products" aria-label="Search products" />
+            @if (Model.SelectedCategoryId.HasValue)
+            {
+                <input type="hidden" name="categoryId" value="@Model.SelectedCategoryId" />
+            }
+            <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+
+        <h2>Categories</h2>
+        <ul class="category-filter">
+            <li><a class="@(Model.SelectedCategoryId is null ? "active" : null)" asp-action="Index">All products</a></li>
+            @foreach (var category in Model.Categories)
+            {
+                <li>
+                    <a class="@(Model.SelectedCategoryId == category.CategoryId ? "active" : null)"
+                       asp-action="Index" asp-route-categoryId="@category.CategoryId">@category.CategoryName</a>
+                </li>
+            }
+        </ul>
+    </aside>
+
+    <section class="shop-results">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Our collection</p>
+                <h2>@(Model.SelectedCategoryId.HasValue ? Model.Categories.FirstOrDefault(category => category.CategoryId == Model.SelectedCategoryId)?.CategoryName : "All products")</h2>
+            </div>
+            <span class="text-muted">@Model.Products.Count product(s)</span>
+        </div>
+        @if (Model.Products.Count == 0)
+        {
+            <div class="editor-card border bg-white p-4">
+                <p class="mb-0">No products match your search. Try another category or search term.</p>
+            </div>
+        }
+        else
+        {
+            <div class="product-grid">
+                @foreach (var product in Model.Products)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+        }
+    </section>
+</div>

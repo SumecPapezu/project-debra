@@ -1,6 +1,7 @@
 using debra_project.Data;
 using debra_project.Models;
 using debra_project.ViewModels;
+using debra_project.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
@@ -8,9 +9,15 @@ using System.Globalization;
 namespace debra_project.Controllers;
 
 [AutoValidateAntiforgeryToken]
+[TypeFilter(typeof(AdminAuthorizationFilter))]
 public class ProductsController(AppDbContext db) : Controller
 {
-    public IActionResult Index(int? editId)
+    public IActionResult Index()
+    {
+        return View(ProductViewModel());
+    }
+
+    public IActionResult AddForm(int? editId)
     {
         ProductFormModel? form = null;
         if (editId.HasValue)
@@ -26,7 +33,7 @@ public class ProductsController(AppDbContext db) : Controller
             form = new ProductFormModel
             {
                 ProductId = product.ProductId,
-                ProductName = product.ProductName,
+                ProductName = product.Name,
                 Description = product.Description,
                 Price = product.Price,
                 Rating = product.Rating,
@@ -35,13 +42,117 @@ public class ProductsController(AppDbContext db) : Controller
                 SelectedCategoryIds = product.ProductCategories.Select(link => link.CategoryId).ToList()
             };
         }
-
         return View(ProductViewModel(form));
     }
 
-    public IActionResult AddForm()
+    [HttpGet]
+    public IActionResult ManageVariants(int id)
     {
-        return PartialView("addForm", ProductViewModel());
+        Product? product = ProductWithVariants(id);
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        return View(ProductVariantViewModel(product));
+    }
+
+    [HttpPost]
+    public IActionResult SaveVariant([Bind(Prefix = "Form")] ProductVariantFormModel form)
+    {
+        Product? product = ProductWithVariants(form.ProductId);
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        if (!db.Colours.Any(colour => colour.ColourId == form.ColourId && colour.IsActive == true))
+        {
+            ModelState.AddModelError("Form.ColourId", "Choose an active colour.");
+        }
+        if (!db.Sizes.Any(size => size.SizeId == form.SizeId && size.IsActive == true))
+        {
+            ModelState.AddModelError("Form.SizeId", "Choose an active size.");
+        }
+        if (!ModelState.IsValid)
+        {
+            return View("ManageVariants", ProductVariantViewModel(product, form));
+        }
+
+        ProductVariant? variant = form.ProductVariantId == 0
+            ? new ProductVariant()
+            : db.ProductVariants.SingleOrDefault(item =>
+                item.ProductVariantId == form.ProductVariantId && item.ProductId == form.ProductId);
+        if (variant is null)
+        {
+            return NotFound();
+        }
+
+        variant.ProductId = form.ProductId;
+        variant.ColourId = form.ColourId;
+        variant.SizeId = form.SizeId;
+        variant.StockQuantity = form.StockQuantity;
+        variant.IsActive = form.IsActive;
+        if (form.ProductVariantId == 0)
+        {
+            db.ProductVariants.Add(variant);
+        }
+
+        db.SaveChanges();
+        TempData["VariantStatusMessage"] = "Inventory variant saved.";
+        return RedirectToAction(nameof(ManageVariants), new { id = form.ProductId });
+    }
+
+    [HttpPost]
+    public IActionResult AddColour(int productId, string? colourName)
+    {
+        if (!db.Products.Any(product => product.ProductId == productId))
+        {
+            return NotFound();
+        }
+
+        string name = colourName?.Trim() ?? string.Empty;
+        if (name.Length == 0 || name.Length > 100)
+        {
+            TempData["VariantErrorMessage"] = "Enter a colour name (up to 100 characters).";
+            return RedirectToAction(nameof(ManageVariants), new { id = productId });
+        }
+        if (db.Colours.Any(colour => colour.ColourName == name))
+        {
+            TempData["VariantErrorMessage"] = "That colour already exists.";
+            return RedirectToAction(nameof(ManageVariants), new { id = productId });
+        }
+
+        db.Colours.Add(new Colour { ColourName = name, IsActive = true });
+        db.SaveChanges();
+        TempData["VariantStatusMessage"] = "Colour added.";
+        return RedirectToAction(nameof(ManageVariants), new { id = productId });
+    }
+
+    [HttpPost]
+    public IActionResult AddSize(int productId, string? sizeDesignation)
+    {
+        if (!db.Products.Any(product => product.ProductId == productId))
+        {
+            return NotFound();
+        }
+
+        string designation = sizeDesignation?.Trim() ?? string.Empty;
+        if (designation.Length == 0 || designation.Length > 100)
+        {
+            TempData["VariantErrorMessage"] = "Enter a size (up to 100 characters).";
+            return RedirectToAction(nameof(ManageVariants), new { id = productId });
+        }
+        if (db.Sizes.Any(size => size.SizeDesignation == designation))
+        {
+            TempData["VariantErrorMessage"] = "That size already exists.";
+            return RedirectToAction(nameof(ManageVariants), new { id = productId });
+        }
+
+        db.Sizes.Add(new Size { SizeDesignation = designation, IsActive = true });
+        db.SaveChanges();
+        TempData["VariantStatusMessage"] = "Size added.";
+        return RedirectToAction(nameof(ManageVariants), new { id = productId });
     }
 
     [HttpPost]
@@ -90,7 +201,7 @@ public class ProductsController(AppDbContext db) : Controller
             db.Products.Add(product);
         }
 
-        product.ProductName = form.ProductName;
+        product.Name = form.ProductName;
         product.Description = form.Description;
         product.Price = form.Price;
         product.Rating = form.Rating;
@@ -123,7 +234,8 @@ public class ProductsController(AppDbContext db) : Controller
             Products = db.Products
                 .Include(product => product.ProductCategories)
                 .ThenInclude(link => link.Category)
-                .OrderBy(product => product.ProductName)
+                .Include(product => product.Variants)
+                .OrderBy(product => product.Name)
                 .ToList(),
             Categories = db.Categories
                 .OrderBy(category => category.CategoryName)
@@ -131,6 +243,38 @@ public class ProductsController(AppDbContext db) : Controller
             Form = form ?? new()
         };
     }
+
+    private ProductVariantAdminViewModel ProductVariantViewModel(
+        Product product,
+        ProductVariantFormModel? form = null)
+    {
+        return new ProductVariantAdminViewModel
+        {
+            Product = product,
+            Variants = product.Variants.OrderBy(variant => variant.Colour.ColourName)
+                .ThenBy(variant => variant.Size.SizeDesignation)
+                .ToList(),
+            Colours = db.Colours.AsNoTracking()
+                .Where(colour => colour.IsActive == true)
+                .OrderBy(colour => colour.ColourName)
+                .ToList(),
+            Sizes = db.Sizes.AsNoTracking()
+                .Where(size => size.IsActive == true)
+                .OrderBy(size => size.SizeDesignation)
+                .ToList(),
+            Form = form ?? new ProductVariantFormModel { ProductId = product.ProductId },
+            StatusMessage = TempData["VariantStatusMessage"] as string,
+            ErrorMessage = TempData["VariantErrorMessage"] as string
+        };
+    }
+
+    private Product? ProductWithVariants(int id) =>
+        db.Products.AsNoTracking()
+            .Include(product => product.Variants)
+                .ThenInclude(variant => variant.Colour)
+            .Include(product => product.Variants)
+                .ThenInclude(variant => variant.Size)
+            .SingleOrDefault(product => product.ProductId == id);
 
     private void UpdateProductCategories(Product product, int[] categoryIds)
     {

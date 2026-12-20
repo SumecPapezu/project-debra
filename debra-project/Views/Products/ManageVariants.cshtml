@@ -1,0 +1,141 @@
+@model debra_project.ViewModels.ProductVariantAdminViewModel
+@{
+    ViewData["Title"] = $"Inventory - {Model.Product.Name}";
+}
+
+<section class="page-header">
+    <div><p class="eyebrow">Product inventory</p><h1>@Model.Product.Name</h1></div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back to products</a>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+{
+    <div class="alert alert-success" role="alert">@Model.StatusMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+
+<div class="inventory-layout">
+    <section class="editor-card border bg-white p-3">
+        <h2 class="h5">Add inventory variant</h2>
+        <p class="text-muted">Track stock by colour and size. Available stock is what shoppers can order.</p>
+        <form asp-action="SaveVariant" method="post">
+            <input asp-for="Form.ProductId" type="hidden" />
+            <input asp-for="Form.ProductVariantId" type="hidden" />
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Form.ColourId" class="form-label">Colour</label>
+                    <select asp-for="Form.ColourId" class="form-select">
+                        <option value="0">Choose a colour</option>
+                        @foreach (var colour in Model.Colours)
+                        {
+                            <option value="@colour.ColourId">@colour.ColourName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Form.ColourId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Form.SizeId" class="form-label">Size</label>
+                    <select asp-for="Form.SizeId" class="form-select">
+                        <option value="0">Choose a size</option>
+                        @foreach (var size in Model.Sizes)
+                        {
+                            <option value="@size.SizeId">@size.SizeDesignation</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Form.SizeId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Form.StockQuantity" class="form-label">Stock quantity</label>
+                    <input asp-for="Form.StockQuantity" class="form-control" min="0" />
+                    <span asp-validation-for="Form.StockQuantity" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input asp-for="Form.IsActive" class="form-check-input" />
+                        <label asp-for="Form.IsActive" class="form-check-label">Available for sale</label>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary mt-3" type="submit">Add variant</button>
+        </form>
+    </section>
+
+    <section class="editor-card border bg-white p-3">
+        <h2 class="h5">Manage colours and sizes</h2>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <form asp-action="AddColour" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="productId" value="@Model.Product.ProductId" />
+                    <input class="form-control" type="text" name="colourName" maxlength="100" placeholder="New colour" aria-label="New colour" required />
+                    <button class="btn btn-outline-secondary" type="submit">Add colour</button>
+                </form>
+                <p class="small text-muted mt-2 mb-0">Available colours: @(Model.Colours.Count == 0 ? "none yet" : string.Join(", ", Model.Colours.Select(colour => colour.ColourName)))</p>
+            </div>
+            <div class="col-md-6">
+                <form asp-action="AddSize" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="productId" value="@Model.Product.ProductId" />
+                    <input class="form-control" type="text" name="sizeDesignation" maxlength="100" placeholder="New size" aria-label="New size" required />
+                    <button class="btn btn-outline-secondary" type="submit">Add size</button>
+                </form>
+                <p class="small text-muted mt-2 mb-0">Available sizes: @(Model.Sizes.Count == 0 ? "none yet" : string.Join(", ", Model.Sizes.Select(size => size.SizeDesignation)))</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<section class="mt-4">
+    <h2 class="h4">Current variants</h2>
+    @if (Model.Variants.Count == 0)
+    {
+        <div class="editor-card border bg-white p-3">
+            <p class="mb-0">No variants yet. Add at least one colour and size, then create a variant with its stock quantity.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var variant in Model.Variants)
+        {
+            string formId = $"variant-form-{variant.ProductVariantId}";
+            <form asp-action="SaveVariant" method="post" id="@formId">
+                <input type="hidden" name="Form.ProductId" value="@Model.Product.ProductId" />
+                <input type="hidden" name="Form.ProductVariantId" value="@variant.ProductVariantId" />
+            </form>
+        }
+        <div class="table-responsive">
+            <table class="table table-bordered bg-white align-middle">
+                <thead><tr><th>Colour</th><th>Size</th><th>Stock</th><th>Available</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var variant in Model.Variants)
+                    {
+                        string formId = $"variant-form-{variant.ProductVariantId}";
+                        <tr>
+                            <td>
+                                <select class="form-select" name="Form.ColourId" form="@formId">
+                                    @foreach (var colour in Model.Colours)
+                                    {
+                                        <option value="@colour.ColourId" selected="@(colour.ColourId == variant.ColourId)">@colour.ColourName</option>
+                                    }
+                                </select>
+                            </td>
+                            <td>
+                                <select class="form-select" name="Form.SizeId" form="@formId">
+                                    @foreach (var size in Model.Sizes)
+                                    {
+                                        <option value="@size.SizeId" selected="@(size.SizeId == variant.SizeId)">@size.SizeDesignation</option>
+                                    }
+                                </select>
+                            </td>
+                            <td><input class="form-control inventory-quantity" type="number" name="Form.StockQuantity" form="@formId" min="0" max="10000000" value="@variant.StockQuantity" /></td>
+                            <td class="text-center"><input type="checkbox" name="Form.IsActive" form="@formId" value="true" checked="@(variant.IsActive == true)" aria-label="Available for sale" /><input type="hidden" name="Form.IsActive" form="@formId" value="false" /></td>
+                            <td><button class="btn btn-outline-secondary btn-sm" type="submit" form="@formId">Save</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

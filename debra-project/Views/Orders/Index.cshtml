@@ -1,0 +1,46 @@
+@model debra_project.ViewModels.OrderAdminViewModel
+@{
+    ViewData["Title"] = "Orders";
+}
+
+<section class="page-header">
+    <div><p class="eyebrow">Administration</p><h1>Orders</h1></div>
+    <span class="text-muted">@Model.Orders.Count order(s)</span>
+</section>
+
+@if (Model.Orders.Count == 0)
+{
+    <section class="editor-card border bg-white p-4">
+        <p class="mb-0">No orders have been placed yet.</p>
+    </section>
+}
+else
+{
+    <section class="table-responsive">
+        <table class="table table-bordered bg-white align-middle">
+            <thead>
+                <tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.Orders)
+                {
+                    <tr>
+                        <td>#@order.OrderId</td>
+                        <td>@order.OrderedAt.ToLocalTime().ToString("g")</td>
+                        <td>@order.Address.RecipientName<br /><span class="text-muted">@order.ContactEmail</span></td>
+                        <td>
+                            <ul class="order-lines">
+                                @foreach (var line in order.OrderProducts)
+                                {
+                                    <li>@line.ProductVariant?.Product.Name × @line.Quantity</li>
+                                }
+                            </ul>
+                        </td>
+                        <td>@StoreFormatting.Currency(order.TotalPrice)</td>
+                        <td>@order.Status</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+}

@@ -1,0 +1,29 @@
+@model debra_project.ViewModels.ProductCardViewModel
+@{
+    int rating = Math.Clamp(Model.Product.Rating, 0, 5);
+}
+<article class="product-card">
+    <a class="product-card-image" asp-controller="Shop" asp-action="Details" asp-route-id="@Model.Product.ProductId">
+        @if (!string.IsNullOrWhiteSpace(Model.Product.ImageUrl))
+        {
+            <img src="@Model.Product.ImageUrl" alt="@Model.Product.Name" loading="lazy" />
+        }
+        else
+        {
+            <span class="product-image-placeholder" aria-hidden="true">D</span>
+        }
+    </a>
+    <div class="product-card-body">
+        <p class="product-rating" aria-label="Rating @Model.Product.Rating out of 5">
+            @for (int star = 0; star < 5; star++)
+            {
+                <span class="@(star < rating ? "star-filled" : null)">★</span>
+            }
+        </p>
+        <a class="product-card-title" asp-controller="Shop" asp-action="Details" asp-route-id="@Model.Product.ProductId">
+            @Model.Product.Name
+        </a>
+        <p class="product-card-price">@StoreFormatting.Currency(Model.Product.Price)</p>
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="Shop" asp-action="Details" asp-route-id="@Model.Product.ProductId">View product</a>
+    </div>
+</article>

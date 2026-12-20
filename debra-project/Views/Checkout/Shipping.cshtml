@@ -1,0 +1,31 @@
+@model debra_project.ViewModels.CheckoutPageViewModel
+@{
+    ViewData["Title"] = "Shipping";
+}
+
+<div class="checkout-layout">
+    <section class="checkout-main">
+        <a class="brand-wordmark checkout-logo" asp-controller="HomePage" asp-action="Index">DEBRA</a>
+        <nav class="checkout-steps" aria-label="Checkout progress">
+            <a asp-controller="Cart" asp-action="Index">Cart</a><span>›</span><a asp-action="Customer">Information</a><span>›</span><strong>Shipping</strong><span>›</span><span>Payment</span>
+        </nav>
+        <div class="checkout-info-card">
+            <div><span>Contact</span><strong>@Model.Draft.Customer.Email</strong><a asp-action="Customer">Change</a></div>
+            <div><span>Ship to</span><strong>@Model.Draft.Customer.Street, @Model.Draft.Customer.City, @Model.Draft.Customer.Country</strong><a asp-action="Customer">Change</a></div>
+        </div>
+        <form asp-action="Shipping" method="post">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <h1>Shipping method</h1>
+            <label class="shipping-choice">
+                <input class="form-check-input" type="radio" name="shippingMethod" value="Standard" checked />
+                <span>Standard</span><strong>@StoreFormatting.Currency(Model.Cart.ShippingCost)</strong>
+            </label>
+            <div class="checkout-actions">
+                <a asp-action="Customer">‹ Return to information</a>
+                <button class="btn btn-primary" type="submit">Continue to payment</button>
+            </div>
+        </form>
+        <footer class="checkout-footer">All rights reserved Debra Demo</footer>
+    </section>
+    <partial name="_CheckoutSummary" model="Model.Cart" />
+</div>
